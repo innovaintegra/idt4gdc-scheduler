@@ -28,6 +28,8 @@ pip install -r requirements.txt
 Run the demo notebook to solve the scheduling problem using the CP-SAT solver. The solver outputs an optimal schedule for job execution, ensuring minimal carbon emissions.
 
 ```python
+from model2 import schedule_jobs
+
 data_centres = [
     {
         "location": {
@@ -43,6 +45,15 @@ data_centres = [
         "forecasted_ci": [..., ...]  # gCO²/kWh
     }
 ]
+
+jobs = [
+    {
+        "id": "...",
+        "estimated_duration": 1..n
+    }
+]
+
+optimal_schedule = schedule_jobs(data_centres, jobs)
 ```
 
 
