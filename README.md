@@ -24,6 +24,7 @@ cpsat_scheduler/
     `-- energy_prices.py      # Half-hourly Octopus Agile prices
 examples/demo.ipynb       # Fetches live forecasts, schedules jobs and plots the plan
 tests/                    # Unit tests for both models, plus optional live API checks
+pyproject.toml            # Package definition and dependencies
 ```
 
 ## Installation
@@ -31,10 +32,12 @@ tests/                    # Unit tests for both models, plus optional live API c
 ```bash
 git clone https://github.com/innovaintegra/idt4gdc-scheduler.git
 cd idt4gdc-scheduler
-pip install -r requirements.txt
+pip install .
 ```
 
-Requires Python 3.9 or later.
+This installs the `cpsat_scheduler` package and its dependencies (OR-Tools, requests, pandas). Use
+`pip install -e .` instead to work on the code, and `pip install ".[examples]"` to also install what the
+example notebook needs (Matplotlib, Jupyter). Requires Python 3.9 or later.
 
 ## Quick start
 
@@ -76,7 +79,8 @@ jobs = [
 
 plan = schedule_jobs(data_centres, jobs)   # one entry per job, in order; None if infeasible
 for dc, start, ci, ci_sum, price, price_sum, priority, mode, pv_share in plan:
-    print(f"{mode} job at data centre {dc}, slot {start}: {ci_sum} gCO2/kWh-slots, {price_sum} p/kWh-slots")
+    print(f"{mode} job at data centre {dc}, slot {start}: "
+          f"mean {ci_sum / len(ci):.0f} gCO2/kWh, {price_sum / len(price):.1f} p/kWh")
 ```
 
 See `examples/demo.ipynb` for a complete example with live forecasts.

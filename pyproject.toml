@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cpsat-scheduler"
+version = "1.0.0"
+description = "Carbon- and cost-aware scheduling of compute jobs across data centres with OR-Tools CP-SAT"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "ortools>=9.11",
+    "requests>=2.32",
+    "pandas>=2.2",
+]
+
+[project.optional-dependencies]
+examples = ["matplotlib>=3.8", "jupyter"]
+
+[project.urls]
+Repository = "https://github.com/innovaintegra/idt4gdc-scheduler"
+
+[tool.setuptools.packages.find]
+include = ["cpsat_scheduler*"]
