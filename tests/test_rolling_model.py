@@ -1,7 +1,7 @@
 """Tests for the rolling re-planning model."""
 import unittest
 
-from cpsat_scheduler.rolling_model import schedule_jobs, set_cp_seed
+from cpsat_scheduler.rolling_model import schedule_jobs, set_cp_seed, set_cp_time_limit
 
 
 def dc(ci, price, cpus=1, gpus=0):
@@ -18,6 +18,7 @@ def job(slots=1, mode="CPU", priority=0, carbon_weight=1.0, cost_weight=0.0, **e
 class TestRollingModel(unittest.TestCase):
     def tearDown(self):
         set_cp_seed(None)
+        set_cp_time_limit(None)
 
     def test_result_structure(self):
         result = schedule_jobs([dc([30, 10, 20], [1, 1, 1])], [job()])
@@ -45,6 +46,17 @@ class TestRollingModel(unittest.TestCase):
     def test_job_without_capacity_stays_unscheduled(self):
         result = schedule_jobs([dc([10, 10], [0, 0], cpus=1, gpus=0)], [job(mode="GPU")])
         self.assertEqual(result[0][-1], "UNSCHEDULED")
+
+    def test_costly_job_that_fits_is_not_left_out(self):
+        # 6 slots at 300 g/kWh with weight 1 cost 1,800,000 in the objective: more than a skip penalty
+        # of 1,000,000, under which this job was left unscheduled although it fits
+        result = schedule_jobs([dc([300] * 6, [0] * 6)], [job(slots=6)])
+        self.assertEqual(result[0][:2], (0, 0))
+
+    def test_time_limit_still_returns_a_plan(self):
+        set_cp_time_limit(5)
+        centres = [dc([50, 50, 50], [0] * 3), dc([5, 5, 5], [0] * 3)]
+        self.assertEqual(schedule_jobs(centres, [job(slots=2)])[0][0], 1)
 
     def test_horizons_must_match(self):
         with self.assertRaises(ValueError):

@@ -138,12 +138,15 @@ arrive and earlier jobs keep their nodes. `schedule_jobs(data_centres, jobs, res
 reserved_gpu=None)` differs from the planning model in that:
 
 - busy nodes are given as `reserved_cpu` / `reserved_gpu` arrays (data centre x slot);
-- a job that can't be placed is left unscheduled (a large penalty in the objective) and reported as
+- a job that can't be placed is left unscheduled (a penalty in the objective larger than the cost of
+  running any job, so a job that fits is never left out) and reported as
   `(-1, -1, [], 0, [], 0, priority, "UNSCHEDULED")`; other entries are 8-tuples without `pv_share`;
 - jobs use `cpu_nodes` / `gpu_nodes` (default 1) and optional `earliest_start` / `latest_start`, which
   are clamped to the slots from which the job can finish (an impossible window doesn't block the plan);
 - all data centres must have the same horizon;
-- `set_cp_seed(seed)` makes solves repeatable (one search worker and a fixed seed).
+- `set_cp_seed(seed)` makes solves repeatable (one search worker and a fixed seed);
+- `set_cp_time_limit(seconds)` limits each solve, which then returns the best plan found by then
+  (no limit by default).
 
 There is no PV or battery support in this model.
 

@@ -10,9 +10,16 @@ from ._common import cast_to_int, cp_model, estimate_duration  # noqa: F401  (ca
 # equally good solution, so reruns can differ slightly. set_cp_seed() makes solves repeatable.
 _CP_WORKERS = 8
 _CP_SEED = None
+# Wall-clock limit for one solve, in seconds (None: run until the optimum is proved). A solve that reaches
+# the limit returns the best plan found so far.
+_CP_TIME_LIMIT_S = None
 
 WEIGHT_SCALE = 1000        # carbon and cost weights are kept to 3 decimal places as integers
-SKIP_PENALTY = 1_000_000   # objective cost of leaving a job unscheduled
+# Objective cost of leaving a job unscheduled. It must exceed the cost of running any job in its worst
+# placement (weight x WEIGHT_SCALE x the summed intensity or price over its run), so that a job is left
+# out only when it cannot be fitted. At 1_000_000 a long job in a carbon-intensive window cost less to
+# leave out than to run.
+SKIP_PENALTY = 1_000_000_000
 
 
 def set_cp_seed(seed):
@@ -21,6 +28,12 @@ def set_cp_seed(seed):
     global _CP_WORKERS, _CP_SEED
     _CP_SEED = None if seed is None else int(seed)
     _CP_WORKERS = 8 if seed is None else 1
+
+
+def set_cp_time_limit(seconds):
+    """Limit each CP-SAT solve to this many seconds; None removes the limit."""
+    global _CP_TIME_LIMIT_S
+    _CP_TIME_LIMIT_S = None if seconds is None else float(seconds)
 
 
 def _normalize_reserved(reserved, num_dcs: int, horizon: int):
@@ -167,6 +180,8 @@ def schedule_jobs(data_centres, jobs, reserved_cpu=None, reserved_gpu=None):
     solver.parameters.num_search_workers = _CP_WORKERS
     if _CP_SEED is not None:
         solver.parameters.random_seed = _CP_SEED
+    if _CP_TIME_LIMIT_S is not None:
+        solver.parameters.max_time_in_seconds = _CP_TIME_LIMIT_S
     status = solver.Solve(model)
     if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         return None
