@@ -8,6 +8,7 @@ version = "1.0.0"
 description = "Carbon- and cost-aware scheduling of compute jobs across data centres with OR-Tools CP-SAT"
 readme = "README.md"
 requires-python = ">=3.9"
+license = { text = "AGPL-3.0-only" }
 dependencies = [
     "ortools>=9.11",
     "requests>=2.32",

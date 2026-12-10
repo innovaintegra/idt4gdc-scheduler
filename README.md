@@ -25,6 +25,7 @@ cpsat_scheduler/
 examples/demo.ipynb       # Fetches live forecasts, schedules jobs and plots the plan
 tests/                    # Unit tests for both models, plus optional live API checks
 pyproject.toml            # Package definition and dependencies
+LICENSE                   # GNU Affero General Public License v3.0
 ```
 
 ## Installation
@@ -165,3 +166,17 @@ The live API checks (`tests/test_live_feeds.py`) call the NESO and Octopus APIs 
 - Electricity prices: Octopus Energy's public API (Agile tariff).
 
 Both are public APIs that need no key; use them in line with their providers' terms.
+
+## Licence
+
+Copyright (C) 2025-2026 Innova Integra
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero
+General Public License as published by the Free Software Foundation, version 3 (AGPL-3.0).
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General
+Public License for more details.
+
+The full text is in [LICENSE](LICENSE). Under this licence, anyone who runs a modified version as a network
+service must offer its users the modified source code.
